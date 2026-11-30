@@ -2934,9 +2934,7 @@
         (function cekDomainResmi_() {
             const ALLOWED_HOSTS = [
                 "muryMaruf83.github.io".toLowerCase(), // Ganti dengan domain resmi sekolah pembeli
-                "localhost",
-                "127.0.0.1"
-            ];
+                ];
             const currentHost = (window.location.hostname || '').toLowerCase();
             const isAllowed = ALLOWED_HOSTS.some(h => currentHost === h || currentHost.endsWith('.' + h));
 
@@ -3096,6 +3094,10 @@
                 .replace(/'/g, '&#39;');
         }
 
+	    function safeJsArg(val) {
+            return JSON.stringify(String(val === null || val === undefined ? '' : val)).replace(/"/g, '&quot;');
+        }
+	   
         function customAlert(pesan) {
             const id = 'alert-' + Date.now() + Math.floor(Math.random() * 1000);
             const div = document.createElement('div');
@@ -3258,6 +3260,7 @@
         function clearSessionState_() {
             try {
                 sessionStorage.removeItem(SESSION_STORAGE_KEY);
+                localStorage.removeItem(SISWA_CACHE_KEY);
             } catch (e) {}
         }
 
@@ -5257,11 +5260,12 @@
 
             tb.innerHTML = pageItems.map((s, idx) => {
                 const isChecked = STATE.selectedSiswaIds.has(s.id_siswa);
+                const safeIdArg = safeJsArg(s.id_siswa);
                 return `
                 <tr>
                     ${isAdmin ? `
                     <td>
-                        <input type="checkbox" class="form-check-input chk-siswa-item" value="${escapeHTML(s.id_siswa)}" ${isChecked ? 'checked' : ''} onchange="togglePilihSiswa('${escapeHTML(s.id_siswa)}', this.checked)">
+                        <input type="checkbox" class="form-check-input chk-siswa-item" value="${escapeHTML(s.id_siswa)}" ${isChecked ? 'checked' : ''} onchange="togglePilihSiswa(${safeIdArg}, this.checked)">
                     </td>` : ''}
                     <td>${startIdx + idx + 1}</td>
                     <td><span class="badge bg-primary px-2">${escapeHTML(s.nis)}</span></td>
@@ -5269,14 +5273,14 @@
                     <td>${s.jenis_kelamin === 'L' ? 'Laki-laki (L)' : 'Perempuan (P)'}</td>
                     <td><span class="badge bg-dark">${escapeHTML(s.kelas)}</span></td>
                     <td>
-                        <button class="btn btn-sm btn-outline-dark fw-bold" onclick="lihatKartuQR('${escapeHTML(s.id_siswa)}')">
+                        <button class="btn btn-sm btn-outline-dark fw-bold" onclick="lihatKartuQR(${safeIdArg})">
                             <i class="fas fa-qrcode me-1"></i> QR
                         </button>
                     </td>
                     ${isAdmin ? `
                     <td>
-                        <button class="btn btn-sm btn-warning" onclick="editSiswa('${escapeHTML(s.id_siswa)}')" title="Edit"><i class="fas fa-edit"></i></button>
-                        <button class="btn btn-sm btn-danger" onclick="hapusSiswa('${escapeHTML(s.id_siswa)}')" title="Hapus"><i class="fas fa-trash"></i></button>
+                        <button class="btn btn-sm btn-warning" onclick="editSiswa(${safeIdArg})" title="Edit"><i class="fas fa-edit"></i></button>
+                        <button class="btn btn-sm btn-danger" onclick="hapusSiswa(${safeIdArg})" title="Hapus"><i class="fas fa-trash"></i></button>
                     </td>` : ''}
                 </tr>`;
             }).join('');
@@ -8427,7 +8431,7 @@
                         <td><span class="badge ${u.role === 'Admin' ? 'bg-danger' : 'bg-success'}">${escapeHTML(u.role)}</span></td>
                         <td>
                             ${u.username.toLowerCase() !== 'admin'
-                                ? `<button class="btn btn-sm btn-danger" onclick="hapusUser('${escapeHTML(u.username)}')" title="Hapus"><i class="fas fa-trash"></i></button>`
+                                ? `<button class="btn btn-sm btn-danger" onclick="hapusUser(${safeJsArg(u.username)})" title="Hapus"><i class="fas fa-trash"></i></button>`
                                 : '<span class="text-muted small">Utama</span>'}
                         </td>
                     </tr>`).join('');
