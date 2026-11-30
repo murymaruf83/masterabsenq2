@@ -3240,21 +3240,7 @@
                 return;
             }
 
-            // 3. Fallback jika dijalankan langsung di dalam container Google Apps Script
-            if (typeof google !== 'undefined' && google.script && google.script.run) {
-                google.script.run
-                    .withSuccessHandler((res) => {
-                        hideLoader();
-                        if (onSuccess) onSuccess(res);
-                    })
-                    .withFailureHandler((err) => {
-                        hideLoader();
-                        customAlert("Error Server:\n" + (err && err.message ? err.message : "Gagal menghubungi server."));
-                    })[funcName](...(argsArray || []));
-                return;
-            }
-
-            // 4. Konfigurasi GAS_API_URL belum diganti
+           // 4. Konfigurasi GAS_API_URL belum diganti
             hideLoader();
            customAlert("URL API Google Apps Script (GAS_API_URL) belum diatur!\n\nSilakan tempel URL Web App (/exec) Anda pada file config.js.");
         }
