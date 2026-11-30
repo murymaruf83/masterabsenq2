@@ -754,21 +754,25 @@
                 </div>
 
                 <form onsubmit="event.preventDefault(); cekRaporPortalSiswa();" class="row g-2 align-items-end">
-                    <div class="col-12 col-sm-5">
+                    <div class="col-12 col-sm-4">
                         <label for="portal-input-nis" class="form-label small fw-bold mb-1">NIS / NISN Siswa</label>
                         <input type="text" id="portal-input-nis" class="form-control border-primary fw-bold" placeholder="Contoh: 0102610001" required autocomplete="off">
                     </div>
-                    <div class="col-7 col-sm-4">
+                    <div class="col-12 col-sm-4">
+                        <label for="portal-input-nama" class="form-label small fw-bold mb-1">Nama Depan Siswa</label>
+                        <input type="text" id="portal-input-nama" class="form-control border-primary fw-bold" placeholder="Min. 3 huruf pertama..." minlength="3" required autocomplete="off">
+                    </div>
+                    <div class="col-7 col-sm-2">
                         <label for="portal-filter-periode" class="form-label small fw-bold mb-1">Periode</label>
                         <select id="portal-filter-periode" class="form-select border-primary fw-semibold">
-                            <option value="Semester 1">Semester 1 (Jul - Des)</option>
-                            <option value="Semester 2">Semester 2 (Jan - Jun)</option>
-                            <option value="1 Tahun Penuh">1 Tahun Penuh</option>
+                            <option value="Semester 1">Semester 1</option>
+                            <option value="Semester 2">Semester 2</option>
+                            <option value="1 Tahun Penuh">1 Tahun</option>
                         </select>
                     </div>
-                    <div class="col-5 col-sm-3">
+                    <div class="col-5 col-sm-2">
                         <button type="submit" class="btn btn-primary w-100 fw-bold">
-                            <i class="fas fa-search me-1"></i> Cek Rapor
+                            <i class="fas fa-search me-1"></i> Cek
                         </button>
                     </div>
                 </form>
@@ -8561,10 +8565,13 @@
 
         function cekRaporPortalSiswa() {
             const nisInput = document.getElementById('portal-input-nis').value.trim().toUpperCase();
+            const namaVerif = document.getElementById('portal-input-nama').value.trim().toUpperCase();
             const periode = document.getElementById('portal-filter-periode').value;
-            if (!nisInput) return customAlert("Masukkan NIS / NISN siswa terlebih dahulu.");
 
-            callBackend('getRaporPublik_server', [nisInput, periode], (res) => {
+            if (!nisInput) return customAlert("Masukkan NIS / NISN siswa terlebih dahulu.");
+            if (namaVerif.length < 3) return customAlert("Masukkan minimal 3 huruf pertama Nama Siswa untuk verifikasi.");
+
+            callBackend('getRaporPublik_server', [nisInput, periode, namaVerif], (res) => {
                 if (!res || !res.success) {
                     document.getElementById('portal-result-card').classList.add('hidden');
                     return customAlert(res && res.message ? res.message : "Data rapor tidak ditemukan.");
